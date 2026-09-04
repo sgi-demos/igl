@@ -1,4 +1,4 @@
-*This is an archive of IGL obtained from [archive.org](https://web.archive.org/web/20060506001910/http://users.volja.net/wesley/igl.html). From the original author:*
+*This is an archive of Matevz Bradac's IGL obtained from [archive.org](https://web.archive.org/web/20060506001910/http://users.volja.net/wesley/igl.html). See also Kai-Uwe Bloem's work extending Matevz's work much farther at [irix-igl](https://github.com/irixxxx/irix-igl) ([local archive](https://github.com/sgi-demos/irix-igl))*
 
 # about IGL
 
