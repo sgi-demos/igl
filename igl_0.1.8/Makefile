@@ -14,6 +14,7 @@ CFLAGS+=-g	# debug version
 #CFLAGS+=-O2	# release version
 LDFLAGS=-shared
 INCLUDES=-I/usr/include -I$(INCDIR)
+ENTRY=igl_X11main	# examples entry point (Mach-O: _igl_X11main)
 LIBS=-L/usr/lib -L/usr/X11R6/lib/ -lGL -lGLU -lX11 -lXext -lm
 LIB_OBJS=$(LIBDIR)/buffer.o       \
      $(LIBDIR)/color.o            \
@@ -68,7 +69,7 @@ $(EXAMPLE_OBJS): $(EXAMPLEDIR)/%.o: $(EXAMPLEDIR)/%.c $(LIB_OBJS)
 
 $(EXAMPLES): %: %.o $(SHARED) $(STATIC)
 	@echo Linking $(@F)...
-	@$(CC) $@.o -o $@ -L./lib -lIGL $(LIBS) -e igl_X11main
+	@$(CC) $@.o -o $@ -L./lib -lIGL $(LIBS) -e $(ENTRY)
 
 clean:
 	@echo Cleaning up...

@@ -48,7 +48,7 @@ jobs:
           make all CC=clang LD=clang LDFLAGS="-shared -undefined dynamic_lookup" \
             CFLAGS="-fPIC -O2 $OLD_C_FLAGS" \
             INCLUDES="-Iinclude -I$P/include" \
-            LIBS="-L$P/lib -lGL -lGLU -lX11 -lXext -lm"
+            LIBS="-L$P/lib -lGL -lGLU -lX11 -lXext -lm" ENTRY=_igl_X11main
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
