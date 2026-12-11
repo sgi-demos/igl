@@ -5,9 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Old K&R-era C: relax modern compiler defaults instead of editing sources.
+# Old K&R-era C: relax modern compiler defaults instead of editing sources
+# (-fcommon: headers define globals without extern).
 env:
-  OLD_C_FLAGS: -std=gnu89 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-type
+  OLD_C_FLAGS: -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-type
 
 jobs:
   # ---- Unix builds (X11/GLX) via the project's Makefile ----
@@ -44,7 +45,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           P=$(brew --prefix)
-          make all CC=clang LD=clang LDFLAGS="-shared" \
+          make all CC=clang LD=clang LDFLAGS="-shared -undefined dynamic_lookup" \
             CFLAGS="-fPIC -O2 $OLD_C_FLAGS" \
             INCLUDES="-Iinclude -I$P/include" \
             LIBS="-L$P/lib -lGL -lGLU -lX11 -lXext -lm"
