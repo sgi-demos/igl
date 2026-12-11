@@ -1,0 +1,92 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Old K&R-era C: relax modern compiler defaults instead of editing sources.
+env:
+  OLD_C_FLAGS: -std=gnu89 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-type
+
+jobs:
+  # ---- Unix builds (X11/GLX) via the project's Makefile ----
+  native:
+    name: native (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: igl_0.1.8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install deps (Linux)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libx11-dev libxext-dev libgl-dev libglu1-mesa-dev
+
+      - name: Install deps (macOS, Homebrew X11 + Mesa GLX)
+        if: runner.os == 'macOS'
+        working-directory: .
+        run: brew install libx11 libxext mesa mesa-glu
+
+      - name: Build library + examples (Linux)
+        if: runner.os == 'Linux'
+        run: make all CFLAGS="-fPIC -O2 $OLD_C_FLAGS"
+
+      - name: Build library + examples (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          P=$(brew --prefix)
+          make all CC=clang LD=clang LDFLAGS="-shared" \
+            CFLAGS="-fPIC -O2 $OLD_C_FLAGS" \
+            INCLUDES="-Iinclude -I$P/include" \
+            LIBS="-L$P/lib -lGL -lGLU -lX11 -lXext -lm"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: igl-${{ matrix.os }}
+          path: |
+            igl_0.1.8/lib/libIGL.*
+            igl_0.1.8/examples/demo[1-5]
+
+  # ---- Windows: MSVC (the project's native Win32 build; uses MSVC-only #@) ----
+  windows-msvc:
+    name: windows (MSVC x86)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+        working-directory: igl_0.1.8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: x86
+
+      # The .dsp files are MSVC 6 projects; compile the same sources directly.
+      - name: Build IGL.lib
+        run: |
+          mkdir build
+          cl /nologo /W1 /O2 /I include /D WIN32 /D NDEBUG /D _MBCS /D _LIB /c src\*.c /Fobuild\ || exit /b 1
+          lib /nologo /OUT:build\IGL.lib build\*.obj
+
+      - name: Build demos
+        run: |
+          for %%d in (1 2 3 4 5) do (
+            cl /nologo /W1 /O2 /I include /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS examples\demo%%d.c /Fobuild\demo%%d.obj /Febuild\IGLdemo%%d.exe /link /subsystem:windows /libpath:build user32.lib gdi32.lib || exit /b 1
+          )
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: igl-windows-msvc
+          path: |
+            igl_0.1.8/build/IGL.lib
+            igl_0.1.8/build/*.exe

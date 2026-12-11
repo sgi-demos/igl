@@ -64,11 +64,11 @@ $(STATIC): $(LIB_OBJS)
 
 $(EXAMPLE_OBJS): $(EXAMPLEDIR)/%.o: $(EXAMPLEDIR)/%.c $(LIB_OBJS)
 	@echo Compiling $<...
-	@$(CC) $(INCLUDES) -o $@ $< $(LIBS) -L./lib -lIGL -e igl_X11main
+	@$(CC) $(CFLAGS) $(INCLUDES) -c -o $@ $<
 
 $(EXAMPLES): %: %.o $(SHARED) $(STATIC)
 	@echo Linking $(@F)...
-	@$(LD) $@.o -o $@ -L./lib -lIGL -e igl_X11main
+	@$(CC) $@.o -o $@ -L./lib -lIGL $(LIBS) -e igl_X11main
 
 clean:
 	@echo Cleaning up...
