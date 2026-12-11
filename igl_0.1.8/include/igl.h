@@ -28,12 +28,12 @@
 #   include <GL/gl.h>
 #   include <GL/glu.h>
 #   include <GL/glx.h>
-#   include <string.h>
 #endif
 
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <math.h>
 #include <time.h>
 #include <limits.h>
